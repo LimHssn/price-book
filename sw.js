@@ -1,6 +1,6 @@
 // Offline cache for Price Book. Bump VERSION whenever you change any file,
 // so phones pick up the new version.
-const VERSION = 'price-book-v3';
+const VERSION = 'price-book-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
