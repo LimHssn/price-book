@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Price Book</title>
-<meta name="description" content="Keep supplier prices by item and vendor, and see who is cheapest per kg, litre, piece or any unit. Works offline; data stays on your device.">
+<meta name="description" content="Keep supplier prices by item and vendor, see who is cheapest per kg, litre, piece or any unit, and build a shopping list. Works offline; data stays on your device.">
 <meta name="theme-color" content="#1d2bd8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,38 +14,63 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-:root{color-scheme:light dark;--brand:#1d2bd8;--on:#fff;--head:var(--brand);--bg:#fff;--ink:#14110f;--mute:#5d5f6b;--line:#e3e4ea;--card:#f5f6f9;--acc:var(--brand);--onacc:var(--on);--accbg:color-mix(in srgb,var(--brand) 11%,#fff);--bad:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0e18;--ink:#ecebf3;--mute:#a3a5b8;--line:#262838;--card:#151726;--acc:color-mix(in srgb,var(--brand) 55%,#fff);--onacc:#0d0e18;--accbg:color-mix(in srgb,var(--brand) 32%,#0d0e18);--bad:#ff8a80}}
+:root{color-scheme:light dark;--brand:#1d2bd8;--on:#fff;--head:var(--brand);--bg:#fff;--ink:#14110f;--mute:#5d5f6b;--line:#e3e4ea;--card:#f5f6f9;--acc:var(--brand);--onacc:var(--on);--accbg:color-mix(in srgb,var(--brand) 11%,#fff);--bad:#b3261e;--good:#13795b;--warn:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0e18;--ink:#ecebf3;--mute:#a3a5b8;--line:#262838;--card:#151726;--acc:color-mix(in srgb,var(--brand) 55%,#fff);--onacc:#0d0e18;--accbg:color-mix(in srgb,var(--brand) 32%,#0d0e18);--bad:#ff8a80;--good:#5fd3a6;--warn:#3a2f10}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"New York","Iowan Old Style",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
-input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;width:100%;-webkit-appearance:none;appearance:none}
-select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+button.pri,a.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+input{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;width:100%;-webkit-appearance:none;appearance:none}
 input[type=checkbox]{width:24px;min-height:24px;padding:0;-webkit-appearance:checkbox;appearance:auto;flex:none}
+input:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mute{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{background:var(--head);color:var(--on);padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));position:sticky;top:0;z-index:5}
+header{background:var(--head);color:var(--on);padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));position:sticky;top:0;z-index:5}
 header .in{max-width:720px;margin:0 auto}
 header .brand{display:flex;align-items:center;gap:12px}
 header .brand img{height:44px;max-width:120px;object-fit:contain;border-radius:8px;flex:none}
 header h1{font-size:30px;overflow-wrap:anywhere}
-header p{margin:2px 0 12px;opacity:.85;font-size:14px}
+header p{margin:2px 0 10px;opacity:.85;font-size:14px}
 #q{border:0;background:#fff;color:#14110f}
-nav{display:flex;gap:4px;margin-top:12px}
-nav button{flex:1;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--on);font-weight:600;opacity:.75;padding:0 6px}
+nav{display:flex;gap:2px;margin-top:10px}
+nav button{flex:1;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--on);font-weight:600;opacity:.75;padding:0 4px;font-size:15px}
 nav button[aria-selected=true]{background:var(--bg);color:var(--acc);opacity:1}
+nav .n{display:inline-block;min-width:20px;font-size:12px;border-radius:10px;background:var(--on);color:var(--head);padding:0 5px;margin-inline-start:4px;vertical-align:1px}
+nav button[aria-selected=true] .n{background:var(--acc);color:var(--onacc)}
+nav .n[hidden]{display:none}
 main{max-width:720px;margin:0 auto;padding:16px calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 section[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="brand"><img id="hLogo" alt="" hidden><h1 id="hName">Price Book</h1></div>
+<p id="sum">Loading…</p>
+<input id="q" type="search" placeholder="Search items, brands, vendors" aria-label="Search" autocomplete="off" enterkeyhint="search">
+<nav role="tablist">
+<button id="t-prices" role="tab" aria-selected="true">Prices</button>
+<button id="t-list" role="tab" aria-selected="false">List<span class="n" id="listN" hidden></span></button>
+<button id="t-add" role="tab" aria-selected="false">Add</button>
+<button id="t-settings" role="tab" aria-selected="false">Settings</button>
+</nav>
+</div></header>
 
+<main>
+<style>
+.banner{background:var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.banner .acts{margin-top:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:-4px 0 10px;scrollbar-width:none}
+.chips button{flex:none;min-height:36px;border-radius:18px;font-size:14px;padding:0 14px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+h3.cat{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 8px;letter-spacing:0}
+h3.cat:first-child{margin-top:0}
 .item{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
-.item>.hd{all:unset;display:block;width:100%;padding:14px 16px;cursor:pointer;box-sizing:border-box}
-.item>.hd:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.item .body{padding:14px 16px 4px}
 .item h2{font-size:21px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .best{font:600 15px -apple-system,system-ui,sans-serif;color:var(--acc);white-space:nowrap}
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
@@ -55,6 +80,12 @@ section[hidden]{display:none}
 .vrow.win{background:var(--accbg);margin:0 -16px;padding:8px 16px}
 .vrow.win .pr{color:var(--acc)}
 .tag{display:inline-block;font-size:12px;font-weight:600;background:var(--acc);color:var(--onacc);border-radius:6px;padding:1px 6px;margin-inline-start:6px;vertical-align:1px}
+.notax{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-inline-start:4px}
+.up{color:var(--bad);font-size:13px;font-weight:600}
+.down{color:var(--good);font-size:13px;font-weight:600}
+.foot{display:flex;gap:8px;padding:8px 16px 12px}
+.foot button{flex:1;min-height:40px;font-size:15px}
+.foot button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:600}
 .hist{background:var(--card);padding:8px 16px 12px}
 .hist h3{font-size:14px;margin:8px 0 4px;color:var(--mute);font-weight:600}
 .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -62,13 +93,38 @@ section[hidden]{display:none}
 .hrow .btns button{min-height:36px;font-size:14px;padding:0 12px}
 .hrow .btns .del{color:var(--bad)}
 .empty{padding:40px 8px;text-align:center;color:var(--mute)}
+</style>
+<section id="v-prices">
+<div id="banner"></div>
+<div id="chips" class="chips"></div>
+<div id="list"><p class="empty">Loading…</p></div>
+</section>
 
+<style>
+.vgrp{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.vgrp h2{font-size:21px;padding:14px 16px 6px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.vgrp h2 span:last-child{font:600 15px -apple-system,system-ui,sans-serif;color:var(--acc);white-space:nowrap}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.lrow b{font-weight:600}
+.lrow input{min-height:40px;text-align:center;padding:0 6px}
+.lrow .x{min-height:40px;padding:0;border:0;background:none;color:var(--bad);font-size:22px}
+.lrow .tot{grid-column:1/-1;font-size:14px;color:var(--mute);margin-top:-4px}
+.grand{display:flex;justify-content:space-between;font-weight:600;font-size:18px;padding:4px 2px 0}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1px solid var(--line);text-decoration:none;flex:1 1 140px;padding:0 14px}
+</style>
+<section id="v-list" hidden>
+<div id="shop"></div>
+</section>
+
+<style>
 .box{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .box h2{font-size:22px;margin-bottom:6px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
-label.f input,label.f select{margin-top:4px;color:var(--ink)}
+label.f input{margin-top:4px;color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px}
+.taxrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end}
+.taxrow .chk{margin:0 0 10px}
 .calc{font-size:14px;color:var(--acc);font-weight:600;margin:8px 0 0;min-height:1.5em}
 .status{margin:10px 0 0;font-size:14px}
 .status.err{color:var(--bad)}
@@ -76,31 +132,7 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 .acts button{flex:1 1 140px}
 .editing{background:var(--accbg);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:6px}
 .filein{display:none}
-.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
-.sw button{width:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid var(--line)}
-.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
-.sw input[type=color]{width:52px;min-height:40px;padding:2px;border-radius:10px;-webkit-appearance:auto;appearance:auto}
-.logo-prev{display:flex;align-items:center;gap:12px;margin-top:10px}
-.logo-prev img{height:64px;max-width:160px;object-fit:contain;background:var(--card);border-radius:10px;padding:6px}
 </style>
-</head>
-<body>
-<header><div class="in">
-<div class="brand"><img id="hLogo" alt="" hidden><h1 id="hName">Price Book</h1></div>
-<p id="sum">Loading…</p>
-<input id="q" type="search" placeholder="Search items, brands or vendors" aria-label="Search" autocomplete="off" enterkeyhint="search">
-<nav role="tablist">
-<button id="t-prices" role="tab" aria-selected="true">Prices</button>
-<button id="t-add" role="tab" aria-selected="false">Add</button>
-<button id="t-settings" role="tab" aria-selected="false">Settings</button>
-</nav>
-</div></header>
-
-<main>
-<section id="v-prices">
-<div id="list"><p class="empty">Loading…</p></div>
-</section>
-
 <section id="v-add" hidden>
 <div class="box">
 <h2 id="fTitle">Add a price</h2>
@@ -111,7 +143,10 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 <label class="f">Date<input id="fDate" type="date" required></label>
 <label class="f">Vendor<input id="fVendor" list="vendors" required autocomplete="off" autocapitalize="words"></label>
 </div>
+<div class="g2">
 <label class="f">Item<input id="fItem" list="items" placeholder="e.g. Chicken breast" required autocomplete="off" autocapitalize="sentences"></label>
+<label class="f">Category<input id="fCat" list="cats" placeholder="e.g. Dairy" autocomplete="off" autocapitalize="words"></label>
+</div>
 <label class="f">Brand / description<input id="fDesc" placeholder="e.g. Brand X 6×2 kg case" autocomplete="off"></label>
 <div class="g2">
 <label class="f">Pack size<input id="fPack" type="number" step="any" min="0" inputmode="decimal" required></label>
@@ -121,6 +156,10 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 <label class="f" id="fPriceL">Price per pack<input id="fPrice" type="number" step="any" min="0" inputmode="decimal" required></label>
 <label class="f">Note<input id="fNote" placeholder="Quote / invoice no." autocomplete="off"></label>
 </div>
+<div class="taxrow">
+<label class="chk"><input type="checkbox" id="fTaxOn" checked> Taxed</label>
+<label class="f">Tax %<input id="fTax" type="number" step="any" min="0" inputmode="decimal"></label>
+</div>
 <p id="fCalc" class="calc"></p>
 <div class="acts"><button class="pri" type="submit" id="fSave">Save price</button><button type="button" id="fCancel" hidden>Cancel edit</button></div>
 <p id="fStatus" class="status" role="status"></p>
@@ -128,6 +167,14 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 </div>
 </section>
 
+<style>
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+.sw button{width:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sw input[type=color]{width:52px;min-height:40px;padding:2px;border-radius:10px;-webkit-appearance:auto;appearance:auto}
+.logo-prev{display:flex;align-items:center;gap:12px;margin-top:10px}
+.logo-prev img{height:64px;max-width:160px;object-fit:contain;background:var(--card);border-radius:10px;padding:6px}
+</style>
 <section id="v-settings" hidden>
 <div class="box">
 <h2>Appearance</h2>
@@ -142,22 +189,23 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 <input id="sLogoFile" class="filein" type="file" accept="image/*">
 </div>
 <div class="acts"><button id="sReset" type="button">Reset appearance</button></div>
-<p class="mute">The home screen icon and name are set when you tap Add to Home Screen. To use your new logo and name there, change them here first, then remove the app from the home screen and add it again. Export a backup before you remove it, in case iOS clears the data.</p>
+<p class="mute">The home screen icon and name are set when you tap Add to Home Screen. To use your new logo and name there, change them here first, export a backup, then remove the app from the home screen and add it again.</p>
 </div>
 
 <div class="box">
 <h2>Money</h2>
 <div class="g2">
 <label class="f">Currency<input id="sCur" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="MVR"></label>
-<label class="f">Tax rate %<input id="sTax" type="number" step="any" min="0" inputmode="decimal" placeholder="8"></label>
+<label class="f">Default tax %<input id="sTax" type="number" step="any" min="0" inputmode="decimal" placeholder="8"></label>
 </div>
 <label class="chk"><input type="checkbox" id="sInc"> Show prices including tax</label>
-<p class="mute">Always enter prices <b>without</b> tax. The switch only changes how prices are shown.</p>
+<p class="mute">Always enter prices <b>without</b> tax. New prices use the default tax, and you can switch tax off or change the rate for each price. When prices are shown including tax, the cheapest vendor is worked out on the price you actually pay.</p>
 </div>
 
 <div class="box">
 <h2>Backup</h2>
 <p class="mute">Your prices are saved only on this device. Export a backup now and then, and keep it in Files or iCloud Drive.</p>
+<p class="mute" id="bLast"></p>
 <div class="acts">
 <button id="bExport" class="pri" type="button">Export backup</button>
 <button id="bImport" type="button">Import backup</button>
@@ -169,124 +217,203 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 
 <div class="box">
 <h2>Erase</h2>
-<p class="mute">Delete every price on this device. Export a backup first.</p>
-<div class="acts"><button id="bErase" type="button" style="color:var(--bad)">Erase all prices</button></div>
+<p class="mute">Delete every price, category and list item on this device. Export a backup first.</p>
+<div class="acts"><button id="bErase" type="button" style="color:var(--bad)">Erase all data</button></div>
 </div>
 <p class="mute" style="text-align:center">Price Book · works offline · no account, no tracking</p>
 </section>
 </main>
-<datalist id="units"></datalist><datalist id="items"></datalist><datalist id="vendors"></datalist>
+<datalist id="units"></datalist><datalist id="items"></datalist><datalist id="vendors"></datalist><datalist id="cats"></datalist>
 
 <script>
 {
-const KEY='pricebook.v1';
+const KEY='pricebook.v1',DKEY='pricebook.draft';
 const BASE_UNITS=['kg','g','litre','ml','piece','pack','box','dozen','tray','metre'];
-const DEF_COLOR='#1d2bd8',DEF_NAME='Price Book';
+const DEF_COLOR='#1d2bd8',DEF_NAME='Price Book',DAY=864e5,REMIND_DAYS=14;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>{const [y,m,d]=String(s).split('-');return d?`${d}/${m}/${y}`:String(s)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const lc=s=>String(s||'').trim().toLowerCase();
 
 /* ---------- storage ---------- */
-let state={settings:{currency:'MVR',tax:8,showInc:false,name:DEF_NAME,color:DEF_COLOR,logo:'',icon:''},prices:[]};
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.prices))state={settings:{...state.settings,...(s.settings||{})},prices:s.prices.map(clean).filter(Boolean)}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){alertTop('Could not save on this device: '+e.message);return false}}
-function clean(e){if(!e||typeof e!=='object')return null;const r={id:String(e.id||uid()),d:String(e.d||''),v:String(e.v||'').trim(),i:String(e.i||'').trim(),desc:String(e.desc||''),p:+e.p,u:String(e.u||'').trim().slice(0,20)||'piece',pr:+e.pr,n:String(e.n||''),t:+e.t||Date.now()};return r.v&&r.i&&/^\d{4}-\d{2}-\d{2}$/.test(r.d)?r:null}
+let state={settings:{currency:'MVR',tax:8,showInc:false,name:DEF_NAME,color:DEF_COLOR,logo:'',icon:'',lastBackup:0,snooze:0},prices:[],cats:{},list:{}};
+function clean(e){if(!e||typeof e!=='object')return null;
+ const tx=e.tx===null||e.tx===undefined||e.tx===''?null:+e.tx;
+ const r={id:String(e.id||uid()),d:String(e.d||''),v:String(e.v||'').trim(),i:String(e.i||'').trim(),desc:String(e.desc||''),p:+e.p,u:String(e.u||'').trim().slice(0,20)||'piece',pr:+e.pr,tx:isFinite(tx)&&tx>=0?tx:null,n:String(e.n||''),t:+e.t||Date.now()};
+ return r.v&&r.i&&/^\d{4}-\d{2}-\d{2}$/.test(r.d)?r:null}
+const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.prices))state={settings:{...state.settings,...obj(s.settings)},prices:s.prices.map(clean).filter(Boolean),cats:obj(s.cats),list:obj(s.list)}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){$('sum').textContent='Could not save on this device: '+e.message;return false}}
 load();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
-/* ---------- money ---------- */
-const factor=()=>state.settings.showInc?1+(+state.settings.tax||0)/100:1;
-const money=n=>(state.settings.currency?state.settings.currency+' ':'')+(Number(n)*factor()).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const taxLabel=()=>state.settings.tax>0?(state.settings.showInc?`incl. ${state.settings.tax}% tax`:'excl. tax'):'';
+/* ---------- money & tax ---------- */
+const taxOf=e=>e.tx===null?(+state.settings.tax||0):e.tx;
+const fx=e=>state.settings.showInc?1+taxOf(e)/100:1;
 const per=e=>e.p>0?e.pr/e.p:NaN;
+const unitShown=e=>per(e)*fx(e);
+const packShown=e=>e.pr*fx(e);
+const num=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>(state.settings.currency?state.settings.currency+' ':'')+num(n);
+const basis=()=>state.settings.showInc?'incl. tax':'excl. tax';
+function taxNote(e){const t=taxOf(e),d=+state.settings.tax||0;if(t===0&&d>0)return '<span class="notax">No tax</span>';if(t!==d)return `<span class="notax">Tax ${esc(t)}%</span>`;return ''}
 
 /* ---------- tabs ---------- */
 let tab='prices';
-function setTab(t){tab=t;for(const x of['prices','add','settings']){$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t}$('q').style.display=t==='prices'?'block':'none';window.scrollTo(0,0)}
-for(const x of['prices','add','settings'])$('t-'+x).onclick=()=>setTab(x);
+const TABS=['prices','list','add','settings'];
+function setTab(t){tab=t;for(const x of TABS){$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t}$('q').style.display=t==='prices'?'block':'none';if(t==='list')renderList();if(t==='settings')showLast();window.scrollTo(0,0)}
+for(const x of TABS)$('t-'+x).onclick=()=>setTab(x);
 $('q').addEventListener('input',render);
 
-/* ---------- list ---------- */
-let open=new Set();
+/* ---------- grouping ---------- */
 function groups(){
  const g=new Map();
- for(const e of state.prices){const k=e.i.toLowerCase()+'|'+e.u.toLowerCase();if(!g.has(k))g.set(k,{key:k,name:e.i,unit:e.u,list:[]});g.get(k).list.push(e)}
+ for(const e of state.prices){const k=lc(e.i)+'|'+lc(e.u);if(!g.has(k))g.set(k,{key:k,name:e.i,unit:e.u,list:[]});g.get(k).list.push(e)}
  for(const it of g.values()){
-  const byV=new Map();
-  for(const e of it.list){if(!isFinite(per(e)))continue;const k=e.v.toLowerCase(),c=byV.get(k);if(!c||e.d>c.d||(e.d===c.d&&per(e)<per(c)))byV.set(k,e)}
-  it.latest=[...byV.values()].sort((a,b)=>per(a)-per(b));
   it.list.sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
-  it.low=it.list.reduce((m,e)=>isFinite(per(e))&&(!m||per(e)<per(m))?e:m,null);
+  const byV=new Map();
+  for(const e of it.list){if(!isFinite(per(e)))continue;const k=lc(e.v),c=byV.get(k);if(!c||e.d>c.d||(e.d===c.d&&per(e)<per(c)))byV.set(k,e)}
+  it.latest=[...byV.values()].sort((a,b)=>unitShown(a)-unitShown(b));
+  for(const e of it.latest){const prev=it.list.find(x=>lc(x.v)===lc(e.v)&&x.d<e.d&&isFinite(per(x)));e._chg=prev?(per(e)-per(prev))/per(prev):0;e._prev=prev||null}
+  it.low=it.list.reduce((m,e)=>isFinite(per(e))&&(!m||unitShown(e)<unitShown(m))?e:m,null);
+  it.cat=(state.cats[lc(it.name)]||'').trim();
  }
  const arr=[...g.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.unit.localeCompare(b.unit));
- const cnt={};for(const it of arr)cnt[it.name.toLowerCase()]=(cnt[it.name.toLowerCase()]||0)+1;
- for(const it of arr)it.label=cnt[it.name.toLowerCase()]>1?`${it.name} (per ${it.unit})`:it.name;
+ const cnt={};for(const it of arr)cnt[lc(it.name)]=(cnt[lc(it.name)]||0)+1;
+ for(const it of arr)it.label=cnt[lc(it.name)]>1?`${it.name} (per ${it.unit})`:it.name;
  return arr;
 }
-function alertTop(t){$('sum').textContent=t}
+const chg=e=>{if(!e._prev||Math.abs(e._chg)<.005)return '';const p=Math.round(Math.abs(e._chg)*100)||'<1';return e._chg>0?`<div class="up" title="Was ${money(unitShown(e._prev))} on ${fmtD(e._prev.d)}">↑ ${p}%</div>`:`<div class="down" title="Was ${money(unitShown(e._prev))} on ${fmtD(e._prev.d)}">↓ ${p}%</div>`};
+
+/* ---------- prices view ---------- */
+let open=new Set(),catF='';
+function catList(all){return [...new Map(all.map(it=>it.cat).filter(Boolean).map(c=>[lc(c),c])).values()].sort((a,b)=>a.localeCompare(b))}
 function render(){
  const all=groups();
- const vs=[...new Map(state.prices.map(e=>[e.v.toLowerCase(),e.v])).values()].sort();
- const tl=taxLabel();
- $('sum').textContent=`${all.length} item${all.length===1?'':'s'} · ${vs.length} vendor${vs.length===1?'':'s'} · ${state.prices.length} price${state.prices.length===1?'':'s'}${tl?' · '+tl:''}`;
+ const vs=[...new Map(state.prices.map(e=>[lc(e.v),e.v])).values()].sort();
+ const cats=catList(all);
+ $('sum').textContent=`${all.length} item${all.length===1?'':'s'} · ${vs.length} vendor${vs.length===1?'':'s'} · ${state.prices.length} price${state.prices.length===1?'':'s'} · ${basis()}`;
  $('items').innerHTML=[...new Set(all.map(it=>it.name))].map(n=>`<option value="${esc(n)}">`).join('');
- $('units').innerHTML=[...new Map([...BASE_UNITS,...state.prices.map(e=>e.u)].map(u=>[u.toLowerCase(),u])).values()].map(u=>`<option value="${esc(u)}">`).join('');
  $('vendors').innerHTML=vs.map(v=>`<option value="${esc(v)}">`).join('');
- const q=$('q').value.trim().toLowerCase();
- const shown=q?all.filter(it=>(it.name+' '+it.list.map(e=>e.desc+' '+e.v).join(' ')).toLowerCase().includes(q)):all;
- if(!shown.length){$('list').innerHTML=state.prices.length?`<p class="empty">No item matches “${esc($('q').value)}”.</p>`:`<div class="empty"><p>No prices yet.</p><p>Tap <b>Add</b> to enter your first price, or import a backup in <b>Settings</b>.</p></div>`;return}
- $('list').innerHTML=shown.map(it=>{
-  const b=it.latest[0],u=esc(it.unit),isOpen=open.has(it.key),many=it.latest.length>1;
-  const vr=it.latest.map((e,i)=>`<div class="vrow${i===0&&many?' win':''}"><div><b>${esc(e.v)}</b>${i===0&&many?'<span class="tag">Cheapest</span>':''}<div class="mute">${esc(e.desc||'—')} · ${fmtD(e.d)}</div></div><div class="pr">${money(per(e))} / ${u}<div class="mute">${money(e.pr)} per pack</div></div></div>`).join('');
-  const low=it.low&&b&&per(it.low)<per(b)-0.005?`<p class="mute" style="margin:6px 0 0">Lowest ever: ${money(per(it.low))} / ${u} from ${esc(it.low.v)} on ${fmtD(it.low.d)}</p>`:'';
-  const hist=isOpen?`<div class="hist"><h3>All ${it.list.length} price${it.list.length===1?'':'s'}</h3>${it.list.map(e=>`<div class="hrow"><div><b>${esc(e.v)}</b> · ${fmtD(e.d)}<div class="mute">${esc(e.desc)}${e.n?' · '+esc(e.n):''}</div></div><div style="text-align:end">${isFinite(per(e))?money(per(e))+' / '+u:'–'}<div class="mute">${money(e.pr)} for ${esc(e.p)} ${u}</div></div><div class="btns"><button data-edit="${esc(e.id)}" type="button">Edit</button><button data-del="${esc(e.id)}" class="del" type="button">Delete</button></div></div>`).join('')}</div>`:'';
-  return `<div class="item"><button class="hd" type="button" data-open="${esc(it.key)}" aria-expanded="${isOpen}"><h2><span>${esc(it.label)}</span>${b?`<span class="best">${money(per(b))} / ${u}</span>`:''}</h2>${vr}${low}<p class="mute" style="margin:6px 0 0">${isOpen?'Hide history':'Tap for history, edit or delete'}</p></button>${hist}</div>`;
- }).join('');
+ $('cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+ $('units').innerHTML=[...new Map([...BASE_UNITS,...state.prices.map(e=>e.u)].map(u=>[lc(u),u])).values()].map(u=>`<option value="${esc(u)}">`).join('');
+ listCount();banner();
+ if(catF&&catF!=='-'&&!cats.some(c=>lc(c)===catF))catF='';
+ const hasNone=all.some(it=>!it.cat);
+ $('chips').innerHTML=cats.length?[['','All'],...cats.map(c=>[lc(c),c]),...(hasNone?[['-','No category']]:[])].map(([k,l])=>`<button type="button" data-cat="${esc(k)}" aria-pressed="${catF===k}">${esc(l)}</button>`).join(''):'';
+ const q=lc($('q').value);
+ let shown=q?all.filter(it=>(it.name+' '+it.cat+' '+it.list.map(e=>e.desc+' '+e.v).join(' ')).toLowerCase().includes(q)):all;
+ if(catF)shown=shown.filter(it=>catF==='-'?!it.cat:lc(it.cat)===catF);
+ if(!shown.length){$('list').innerHTML=state.prices.length?`<p class="empty">No item matches${q?' “'+esc($('q').value)+'”':''}.</p>`:`<div class="empty"><p>No prices yet.</p><p>Tap <b>Add</b> to enter your first price, or import a backup in <b>Settings</b>.</p></div>`;return}
+ const sec=new Map();
+ for(const it of shown){const k=it.cat?lc(it.cat):'~';if(!sec.has(k))sec.set(k,{title:it.cat||'No category',items:[]});sec.get(k).items.push(it)}
+ const keys=[...sec.keys()].sort((a,b)=>a==='~'?1:b==='~'?-1:a.localeCompare(b));
+ const showHeads=cats.length>0;
+ $('list').innerHTML=keys.map(k=>(showHeads?`<h3 class="cat">${esc(sec.get(k).title)}</h3>`:'')+sec.get(k).items.map(card).join('')).join('');
 }
+function card(it){
+ const b=it.latest[0],u=esc(it.unit),isOpen=open.has(it.key),many=it.latest.length>1,onList=!!state.list[it.key];
+ const vr=it.latest.map((e,i)=>`<div class="vrow${i===0&&many?' win':''}"><div><b>${esc(e.v)}</b>${i===0&&many?'<span class="tag">Cheapest</span>':''}<div class="mute">${esc(e.desc||'—')} · ${fmtD(e.d)}${taxNote(e)}</div></div><div class="pr">${money(unitShown(e))} / ${u}<div class="mute">${money(packShown(e))} per pack</div>${chg(e)}</div></div>`).join('');
+ const low=it.low&&b&&unitShown(it.low)<unitShown(b)-0.005?`<p class="mute" style="margin:6px 0 0">Lowest ever: ${money(unitShown(it.low))} / ${u} from ${esc(it.low.v)} on ${fmtD(it.low.d)}</p>`:'';
+ const hist=isOpen?`<div class="hist"><h3>All ${it.list.length} price${it.list.length===1?'':'s'}</h3>${it.list.map(e=>`<div class="hrow"><div><b>${esc(e.v)}</b> · ${fmtD(e.d)}${taxNote(e)}<div class="mute">${esc(e.desc)}${e.n?' · '+esc(e.n):''}</div></div><div style="text-align:end">${isFinite(per(e))?money(unitShown(e))+' / '+u:'–'}<div class="mute">${money(packShown(e))} for ${esc(e.p)} ${u}</div></div><div class="btns"><button data-edit="${esc(e.id)}" type="button">Edit</button><button data-del="${esc(e.id)}" class="del" type="button">Delete</button></div></div>`).join('')}</div>`:'';
+ return `<div class="item"><div class="body"><h2><span>${esc(it.label)}</span>${b?`<span class="best">${money(unitShown(b))} / ${u}</span>`:''}</h2>${vr}${low}</div><div class="foot"><button type="button" data-hist="${esc(it.key)}" aria-expanded="${isOpen}">${isOpen?'Hide history':'History'}</button><button type="button" data-shop="${esc(it.key)}" aria-pressed="${onList}">${onList?'✓ On list':'+ Add to list'}</button></div>${hist}</div>`;
+}
+$('chips').addEventListener('click',ev=>{const b=ev.target.closest('[data-cat]');if(b){catF=b.dataset.cat;render()}});
 $('list').addEventListener('click',ev=>{
  const d=ev.target.closest('[data-del]');
  if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to delete';setTimeout(()=>{if(d.isConnected){d.dataset.sure='';d.textContent='Delete'}},3000);return}
-  state.prices=state.prices.filter(e=>e.id!==d.dataset.del);save();render();return}
+  state.prices=state.prices.filter(e=>e.id!==d.dataset.del);tidy();save();render();return}
  const ed=ev.target.closest('[data-edit]');if(ed){startEdit(ed.dataset.edit);return}
- const o=ev.target.closest('[data-open]');if(o){const n=o.dataset.open;open.has(n)?open.delete(n):open.add(n);render()}
+ const h=ev.target.closest('[data-hist]');if(h){const n=h.dataset.hist;open.has(n)?open.delete(n):open.add(n);render();return}
+ const s=ev.target.closest('[data-shop]');if(s){const k=s.dataset.shop;if(state.list[k])delete state.list[k];else state.list[k]={q:1};save();render()}
+});
+function tidy(){const keys=new Set(state.prices.map(e=>lc(e.i)+'|'+lc(e.u)));for(const k of Object.keys(state.list))if(!keys.has(k))delete state.list[k]}
+function listCount(){const n=Object.keys(state.list).length;$('listN').hidden=!n;$('listN').textContent=n}
+
+/* ---------- backup reminder ---------- */
+function banner(){const s=state.settings,now=Date.now();
+ const due=state.prices.length>0&&now-(s.lastBackup||0)>REMIND_DAYS*DAY&&now>(s.snooze||0);
+ if(!due){$('banner').innerHTML='';return}
+ const days=s.lastBackup?Math.floor((now-s.lastBackup)/DAY):0;
+ $('banner').innerHTML=`<div class="banner">${s.lastBackup?`Your last backup was ${days} days ago.`:'You haven’t backed up your prices yet.'} They are saved only on this phone.<div class="acts"><button class="pri" type="button" id="rNow">Back up now</button><button type="button" id="rLater">Remind me later</button></div></div>`;
+ $('rNow').onclick=exportBackup;$('rLater').onclick=()=>{state.settings.snooze=Date.now()+3*DAY;save();banner()};
+}
+
+/* ---------- shopping list ---------- */
+function shopData(){
+ const gm=new Map(groups().map(g=>[g.key,g]));const by=new Map();let grand=0;
+ for(const [k,v] of Object.entries(state.list)){const it=gm.get(k);if(!it)continue;const e=it.latest[0];const q=Math.max(0,+v.q||0);
+  const vk=e?lc(e.v):'~';if(!by.has(vk))by.set(vk,{vendor:e?e.v:'No price yet',rows:[],total:0});
+  const tot=e?q*packShown(e):0;const grp=by.get(vk);grp.rows.push({k,it,e,q,tot});grp.total+=tot;grand+=tot}
+ const out=[...by.values()].sort((a,b)=>a.vendor==='No price yet'?1:b.vendor==='No price yet'?-1:a.vendor.localeCompare(b.vendor));
+ for(const g of out)g.rows.sort((a,b)=>a.it.label.localeCompare(b.it.label));
+ return {groups:out,grand};
+}
+function shopText(){const {groups:gs,grand}=shopData();const name=(state.settings.name||'').trim()||DEF_NAME;
+ const lines=[`Shopping list – ${name} – ${fmtD(today())}`];
+ for(const g of gs){lines.push('',`*${g.vendor}*`);for(const r of g.rows)lines.push(r.e?`• ${r.q} × ${r.it.label} – ${r.e.desc||r.e.p+' '+r.it.unit} @ ${money(packShown(r.e))} = ${money(r.tot)}`:`• ${r.q} × ${r.it.label}`);if(g.total)lines.push(`Subtotal: ${money(g.total)}`)}
+ if(grand)lines.push('',`Total: ${money(grand)} (${basis()})`);return lines.join('\n')}
+function renderList(){listCount();
+ const {groups:gs,grand}=shopData();
+ if(!gs.length){$('shop').innerHTML='<div class="empty"><p>Your list is empty.</p><p>On the <b>Prices</b> tab, tap <b>+ Add to list</b> on the items you need. Each one is placed under its cheapest vendor.</p></div>';return}
+ $('shop').innerHTML=gs.map(g=>`<div class="vgrp"><h2><span>${esc(g.vendor)}</span><span>${g.total?money(g.total):''}</span></h2>${g.rows.map(r=>`<div class="lrow"><div><b>${esc(r.it.label)}</b><div class="mute">${r.e?esc(r.e.desc||r.e.p+' '+r.it.unit)+' · '+money(packShown(r.e))+' per pack':'Add a price to see a vendor'}</div></div><input type="number" min="0" step="any" inputmode="decimal" data-q="${esc(r.k)}" value="${esc(r.q)}" aria-label="Packs of ${esc(r.it.label)}"><button class="x" type="button" data-rm="${esc(r.k)}" aria-label="Remove ${esc(r.it.label)}">×</button>${r.e?`<div class="tot" data-tot="${esc(r.k)}">${r.q} pack${r.q==1?'':'s'} = ${money(r.tot)}</div>`:''}</div>`).join('')}</div>`).join('')
+ +`<div class="grand"><span>Total (${basis()})</span><span id="grandT">${money(grand)}</span></div>
+ <div class="acts"><button class="pri" type="button" id="lShare">Share list</button><a class="btn" id="lWa" href="https://wa.me/?text=${encodeURIComponent(shopText())}" target="_blank" rel="noopener">WhatsApp</a></div>
+ <div class="acts"><button type="button" id="lCopy">Copy text</button><button type="button" id="lClear" style="color:var(--bad)">Clear list</button></div><p id="lStatus" class="status" role="status"></p>`;
+}
+$('shop').addEventListener('input',ev=>{const k=ev.target.dataset.q;if(!k||!state.list[k])return;state.list[k].q=ev.target.value===''?0:+ev.target.value;save();
+ const {groups:gs,grand}=shopData();for(const g of gs)for(const r of g.rows){const t=document.querySelector(`[data-tot="${CSS.escape(r.k)}"]`);if(t)t.textContent=`${r.q} pack${r.q==1?'':'s'} = ${money(r.tot)}`}
+ const hs=$('shop').querySelectorAll('.vgrp h2 span:last-child');gs.forEach((g,i)=>{if(hs[i])hs[i].textContent=g.total?money(g.total):''});$('grandT').textContent=money(grand);$('lWa').href='https://wa.me/?text='+encodeURIComponent(shopText())});
+$('shop').addEventListener('click',async ev=>{
+ const rm=ev.target.closest('[data-rm]');if(rm){delete state.list[rm.dataset.rm];save();renderList();render();return}
+ const st=t=>{const s=$('lStatus');if(s)s.textContent=t};
+ if(ev.target.id==='lShare'){const text=shopText();if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(text);st('Copied. Paste it into any chat.')}catch(e){st('Sharing is not available here. Use Copy text.')}}
+ if(ev.target.id==='lCopy'){try{await navigator.clipboard.writeText(shopText());st('Copied. Paste it into any chat.')}catch(e){st('Could not copy on this device.')}}
+ if(ev.target.id==='lClear'){const b=ev.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to clear';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Clear list'}},3000);return}state.list={};save();renderList();render()}
 });
 
 /* ---------- add / edit ---------- */
 let editId=null;
-const FIELDS=['fDate','fVendor','fItem','fDesc','fPack','fUnit','fPrice','fNote'];
-function formHelp(){const c=state.settings.currency;$('fPriceL').firstChild.textContent=`Price per pack${c?' ('+c+')':''}`;
- $('fHelp').textContent=`Enter the price without tax. Pack size is in the item's unit: a 6×2 kg case is 12, a 750 ml bottle is 0.75 litre. Type any unit you need, such as box, dozen or tray.`}
-function calc(){const p=+$('fPack').value,pr=+$('fPrice').value;$('fCalc').textContent=p>0&&pr>0?`= ${money(pr/p)} per ${$('fUnit').value.trim()||'unit'}${state.settings.showInc&&state.settings.tax>0?' incl. tax':''}`:''}
-for(const id of['fPack','fPrice','fUnit'])$(id).addEventListener('input',calc);
-$('fItem').addEventListener('change',()=>{const v=$('fItem').value.trim().toLowerCase();const m=state.prices.filter(e=>e.i.toLowerCase()===v).sort((a,b)=>b.t-a.t)[0];if(m){$('fItem').value=m.i;$('fUnit').value=m.u}calc()});
-$('fUnit').addEventListener('change',()=>{const v=$('fUnit').value.trim().toLowerCase();const m=[...BASE_UNITS,...state.prices.map(e=>e.u)].find(u=>u.toLowerCase()===v);if(m)$('fUnit').value=m;calc()});
-$('fVendor').addEventListener('change',()=>{const v=$('fVendor').value.trim().toLowerCase();const m=state.prices.find(e=>e.v.toLowerCase()===v);if(m)$('fVendor').value=m.v});
+const FIELDS=['fDate','fVendor','fItem','fCat','fDesc','fPack','fUnit','fPrice','fNote','fTax'];
+function formHelp(){const c=state.settings.currency;$('fPriceL').firstChild.textContent=`Price per pack excl. tax${c?' ('+c+')':''}`;
+ $('fHelp').textContent=`Pack size is in the item's unit: a 6×2 kg case is 12, a 750 ml bottle is 0.75 litre. Type any unit you need, such as box, dozen or tray. Untick Taxed for items that carry no tax.`;
+ if($('fTax').value==='')$('fTax').value=state.settings.tax}
+function taxSync(){$('fTax').disabled=!$('fTaxOn').checked}
+function formTax(){return $('fTaxOn').checked?Math.max(0,+$('fTax').value||0):0}
+function calc(){const p=+$('fPack').value,pr=+$('fPrice').value,u=$('fUnit').value.trim()||'unit',t=formTax();
+ $('fCalc').textContent=p>0&&pr>0?`= ${money(pr/p)} per ${u}`+(t>0?` · ${money(pr/p*(1+t/100))} incl. ${t}% tax`:' · no tax'):''}
+for(const id of['fPack','fPrice','fUnit','fTax'])$(id).addEventListener('input',calc);
+$('fTaxOn').addEventListener('change',()=>{taxSync();calc();draft()});
+$('fItem').addEventListener('change',()=>{const v=lc($('fItem').value);const m=state.prices.filter(e=>lc(e.i)===v).sort((a,b)=>b.t-a.t)[0];
+ if(m){$('fItem').value=m.i;$('fUnit').value=m.u;const t=taxOf(m);$('fTaxOn').checked=t>0;$('fTax').value=t>0?t:state.settings.tax;taxSync()}
+ const c=state.cats[v];if(c&&!$('fCat').value)$('fCat').value=c;calc();draft()});
+$('fUnit').addEventListener('change',()=>{const v=lc($('fUnit').value);const m=[...BASE_UNITS,...state.prices.map(e=>e.u)].find(u=>lc(u)===v);if(m)$('fUnit').value=m;calc()});
+$('fVendor').addEventListener('change',()=>{const v=lc($('fVendor').value);const m=state.prices.find(e=>lc(e.v)===v);if(m)$('fVendor').value=m.v});
+$('fCat').addEventListener('change',()=>{const v=lc($('fCat').value);const m=Object.values(state.cats).find(c=>lc(c)===v);if(m)$('fCat').value=m});
 function status(t,err){$('fStatus').className='status'+(err?' err':'');$('fStatus').textContent=t}
 function startEdit(id){const e=state.prices.find(x=>x.id===id);if(!e)return;editId=id;
- $('fDate').value=e.d;$('fVendor').value=e.v;$('fItem').value=e.i;$('fDesc').value=e.desc;$('fPack').value=e.p;$('fUnit').value=e.u;$('fPrice').value=e.pr;$('fNote').value=e.n;
- $('fTitle').textContent='Edit price';$('fSave').textContent='Save changes';$('fCancel').hidden=false;$('editNote').innerHTML=`<div class="editing">Editing ${esc(e.i)} from ${esc(e.v)}, ${fmtD(e.d)}</div>`;status('');calc();setTab('add')}
+ $('fDate').value=e.d;$('fVendor').value=e.v;$('fItem').value=e.i;$('fCat').value=state.cats[lc(e.i)]||'';$('fDesc').value=e.desc;$('fPack').value=e.p;$('fUnit').value=e.u;$('fPrice').value=e.pr;$('fNote').value=e.n;
+ const t=taxOf(e);$('fTaxOn').checked=t>0;$('fTax').value=t>0?t:state.settings.tax;taxSync();
+ $('fTitle').textContent='Edit price';$('fSave').textContent='Save changes';$('fCancel').hidden=false;$('editNote').innerHTML=`<div class="editing">Editing ${esc(e.i)} from ${esc(e.v)}, ${fmtD(e.d)}</div>`;status('');calc();draft();setTab('add')}
+function clearLine(keepNote){for(const id of['fItem','fCat','fDesc','fPack','fPrice'])$(id).value='';if(!keepNote)$('fNote').value=''}
 function endEdit(){editId=null;$('fTitle').textContent='Add a price';$('fSave').textContent='Save price';$('fCancel').hidden=true;$('editNote').innerHTML=''}
-$('fCancel').onclick=()=>{endEdit();for(const id of['fItem','fDesc','fPack','fPrice','fNote'])$(id).value='';$('fDate').value=today();status('');calc()};
+$('fCancel').onclick=()=>{endEdit();clearLine();$('fDate').value=today();status('');calc();draft()};
 $('form').addEventListener('submit',ev=>{ev.preventDefault();
- const e={id:editId||uid(),d:$('fDate').value,v:$('fVendor').value.trim(),i:$('fItem').value.trim(),desc:$('fDesc').value.trim(),p:+$('fPack').value,u:$('fUnit').value.trim(),pr:+$('fPrice').value,n:$('fNote').value.trim(),t:Date.now()};
+ const e={id:editId||uid(),d:$('fDate').value,v:$('fVendor').value.trim(),i:$('fItem').value.trim(),desc:$('fDesc').value.trim(),p:+$('fPack').value,u:$('fUnit').value.trim(),pr:+$('fPrice').value,tx:formTax(),n:$('fNote').value.trim(),t:Date.now()};
  const miss=[!e.d&&'date',!e.v&&'vendor',!e.i&&'item',!e.u&&'unit',!(e.p>0)&&'pack size',!(e.pr>0)&&'price'].filter(Boolean);
  if(miss.length){status('Please fill in: '+miss.join(', ')+'.',true);return}
+ const cat=$('fCat').value.trim();if(cat)state.cats[lc(e.i)]=cat;else if(editId)delete state.cats[lc(e.i)];
  const wasEdit=!!editId;
  if(wasEdit){const i=state.prices.findIndex(x=>x.id===editId);if(i>=0)state.prices[i]={...e,t:state.prices[i].t}}else state.prices.push(e);
- if(!save())return;
- render();
- if(wasEdit){endEdit();for(const id of['fItem','fDesc','fPack','fPrice','fNote'])$(id).value='';$('fDate').value=today();status(`Updated ${e.i} from ${e.v}.`);setTab('prices')}
- else{for(const id of['fItem','fDesc','fPack','fPrice'])$(id).value='';status(`Saved ${e.i} from ${e.v}. Date, vendor and note are kept for the next line.`);$('fItem').focus()}
+ tidy();if(!save())return;render();
+ if(wasEdit){endEdit();clearLine();$('fDate').value=today();status(`Updated ${e.i} from ${e.v}.`);setTab('prices')}
+ else{clearLine(true);status(`Saved ${e.i} from ${e.v}. Date, vendor and note are kept for the next line.`);$('fItem').focus()}
  calc();draft();
 });
-/* keep an unsaved draft if the app is closed mid-entry */
-const DKEY='pricebook.draft';
-function draft(){try{localStorage.setItem(DKEY,JSON.stringify({editId,v:FIELDS.map(id=>[id,$(id).value])}))}catch(e){}}
+function draft(){try{localStorage.setItem(DKEY,JSON.stringify({editId,taxOn:$('fTaxOn').checked,v:FIELDS.map(id=>[id,$(id).value])}))}catch(e){}}
 for(const id of FIELDS)$(id).addEventListener('input',draft);
-try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.v){for(const [id,v] of d.v)if($(id))$(id).value=v;if(d.editId&&state.prices.some(e=>e.id===d.editId))startEdit(d.editId),setTab('prices')}}catch(e){}
-if(!$('fDate').value)$('fDate').value=today();
 
 /* ---------- appearance ---------- */
 const PRESETS=['#1d2bd8','#0b6e4f','#c2410c','#b91c1c','#7c3aed','#0e7490','#be185d','#1f2937'];
@@ -302,7 +429,7 @@ function applyBrand(){const st=state.settings,c=hexOk(st.color)?st.color:DEF_COL
  setMeta('link[rel="apple-touch-icon"]','href',st.icon||'icons/apple-touch-icon.png');
  setMeta('link[rel="icon"]','href',st.icon||'icons/icon-192.png');
  const si=$('sLogoImg');if(st.logo){si.src=st.logo;si.hidden=false;$('sLogoNone').hidden=true}else{si.hidden=true;$('sLogoNone').hidden=false}
- for(const b of $('sSw').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===c.toLowerCase());
+ for(const b of $('sSw').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',lc(b.dataset.c)===lc(c));
  const cp=$('sColor');if(cp)cp.value=c;
 }
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
@@ -326,8 +453,9 @@ $('sLogoFile').addEventListener('change',async ev=>{const f=ev.target.files[0];e
 $('sLogoDel').onclick=()=>{state.settings.logo='';state.settings.icon='';save();applyBrand()};
 $('sReset').onclick=()=>{Object.assign(state.settings,{name:DEF_NAME,color:DEF_COLOR,logo:'',icon:''});save();showSettings();applyBrand()};
 
-/* ---------- settings ---------- */
-function showSettings(){$('sName').value=state.settings.name||'';$('sCur').value=state.settings.currency;$('sTax').value=state.settings.tax;$('sInc').checked=!!state.settings.showInc}
+/* ---------- money settings ---------- */
+function showSettings(){$('sName').value=state.settings.name||'';$('sCur').value=state.settings.currency;$('sTax').value=state.settings.tax;$('sInc').checked=!!state.settings.showInc;showLast()}
+function showLast(){const t=state.settings.lastBackup;$('bLast').textContent=t?`Last backup: ${fmtD(new Date(t).toISOString().slice(0,10))}`:'No backup yet.'}
 $('sCur').addEventListener('input',()=>{state.settings.currency=$('sCur').value.trim().toUpperCase();save();formHelp();render();calc()});
 $('sTax').addEventListener('input',()=>{state.settings.tax=Math.max(0,+$('sTax').value||0);save();render();calc()});
 $('sInc').addEventListener('change',()=>{state.settings.showInc=$('sInc').checked;save();render();calc()});
@@ -335,15 +463,17 @@ $('sInc').addEventListener('change',()=>{state.settings.showInc=$('sInc').checke
 /* ---------- backup ---------- */
 function bstatus(t,err){$('bStatus').className='status'+(err?' err':'');$('bStatus').textContent=t}
 async function shareOrDownload(text,name,type){
- const blob=new Blob([text],{type});
- const file=new File([blob],name,{type});
+ const blob=new Blob([text],{type});const file=new File([blob],name,{type});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return 'shared'}catch(e){if(e.name==='AbortError')return 'cancelled'}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'downloaded'
 }
-$('bExport').onclick=async()=>{const r=await shareOrDownload(JSON.stringify({app:'price-book',version:1,exported:new Date().toISOString(),settings:state.settings,prices:state.prices},null,1),`price-book-backup-${today()}.json`,'application/json');
- bstatus(r==='cancelled'?'Export cancelled.':`Backup of ${state.prices.length} prices ${r==='shared'?'ready – choose “Save to Files”.':'downloaded.'}`)};
+async function exportBackup(){
+ const r=await shareOrDownload(JSON.stringify({app:'price-book',version:2,exported:new Date().toISOString(),settings:{...state.settings,lastBackup:undefined,snooze:undefined},prices:state.prices,cats:state.cats,list:state.list},null,1),`price-book-backup-${today()}.json`,'application/json');
+ if(r!=='cancelled'){state.settings.lastBackup=Date.now();save();banner();showLast()}
+ bstatus(r==='cancelled'?'Export cancelled.':`Backup of ${state.prices.length} prices ${r==='shared'?'ready – choose “Save to Files”.':'downloaded.'}`)}
+$('bExport').onclick=exportBackup;
 $('bCsv').onclick=async()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
- const lines=[['Date','Vendor','Item','Description','Pack size','Unit','Price per pack (excl. tax)','Price per unit (excl. tax)','Note'].map(q).join(',')].concat(state.prices.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[e.d,e.v,e.i,e.desc,e.p,e.u,e.pr,(per(e)||0).toFixed(4),e.n].map(q).join(',')));
+ const lines=[['Date','Vendor','Item','Category','Description','Pack size','Unit','Price per pack (excl. tax)','Tax %','Price per pack (incl. tax)','Price per unit (excl. tax)','Note'].map(q).join(',')].concat(state.prices.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[e.d,e.v,e.i,state.cats[lc(e.i)]||'',e.desc,e.p,e.u,e.pr,taxOf(e),(e.pr*(1+taxOf(e)/100)).toFixed(2),(per(e)||0).toFixed(4),e.n].map(q).join(',')));
  const r=await shareOrDownload('\ufeff'+lines.join('\r\n'),`price-book-${today()}.csv`,'text/csv');bstatus(r==='cancelled'?'Export cancelled.':'CSV ready.')};
 $('bImport').onclick=()=>$('bFile').click();
 $('bFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
@@ -353,14 +483,19 @@ $('bFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.ta
   const have=new Map(state.prices.map(e=>[e.id,e]));let added=0,updated=0;
   for(const e of list){if(have.has(e.id)){if(JSON.stringify(have.get(e.id))!==JSON.stringify(e))updated++;}else added++;have.set(e.id,e)}
   state.prices=[...have.values()];
-  if(wasEmpty&&data.settings&&typeof data.settings==='object')state.settings={...state.settings,...data.settings};
-  save();showSettings();applyBrand();formHelp();render();bstatus(`Imported: ${added} new, ${updated} updated. Existing prices were kept.`)}
+  for(const [k,v] of Object.entries(obj(data.cats)))if(!state.cats[k]&&typeof v==='string')state.cats[k]=v;
+  for(const [k,v] of Object.entries(obj(data.list)))if(!state.list[k])state.list[k]={q:+obj(v).q||1};
+  if(wasEmpty&&data.settings&&typeof data.settings==='object'){const {lastBackup,snooze,...rest}=data.settings;state.settings={...state.settings,...rest}}
+  state.settings.lastBackup=state.settings.lastBackup||Date.now();
+  tidy();save();showSettings();applyBrand();formHelp();render();bstatus(`Imported: ${added} new, ${updated} updated. Existing prices were kept.`)}
  catch(e){bstatus('That file could not be read as a Price Book backup.',true)}});
-$('bErase').onclick=ev=>{const b=ev.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to erase everything';setTimeout(()=>{b.dataset.sure='';b.textContent='Erase all prices'},4000);return}
- state.prices=[];save();render();b.dataset.sure='';b.textContent='Erase all prices';bstatus('All prices erased.')};
+$('bErase').onclick=ev=>{const b=ev.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to erase everything';setTimeout(()=>{b.dataset.sure='';b.textContent='Erase all data'},4000);return}
+ state.prices=[];state.cats={};state.list={};save();render();b.dataset.sure='';b.textContent='Erase all data';bstatus('All data erased.')};
 
 /* ---------- start ---------- */
-showSettings();applyBrand();formHelp();render();calc();
+try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.v){for(const [id,v] of d.v)if($(id))$(id).value=v;if(typeof d.taxOn==='boolean')$('fTaxOn').checked=d.taxOn;if(d.editId&&state.prices.some(e=>e.id===d.editId))startEdit(d.editId)}}catch(e){}
+if(!$('fDate').value)$('fDate').value=today();
+showSettings();applyBrand();formHelp();taxSync();render();calc();setTab(tab==='add'?'add':'prices');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

@@ -5,6 +5,11 @@ A small offline web app for keeping supplier prices. Enter a price from any quot
 - Works offline once it has been opened.
 - Data stays on your device in the browser's local storage. There is no server, no account and no tracking.
 - Settings let you set the currency code and the tax rate, and choose whether prices are shown with or without tax.
+- Tax can be switched off or set to a different rate for each price, for items that carry no tax.
+- Arrows show when a vendor's price has gone up or down since their last quote.
+- Categories, such as Dairy or Packaging, group the list and work as filters.
+- A shopping list groups the items you need under their cheapest vendor, with totals, ready to share on WhatsApp.
+- A reminder appears if you haven't exported a backup in 14 days.
 - Appearance settings let you change the display name, the colour and the logo, so you can brand the app for yourself or a business.
 - Backups can be exported and imported as JSON, and the list can be exported as CSV for spreadsheets.
 
