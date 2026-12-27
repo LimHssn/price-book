@@ -1,10 +1,11 @@
 # Price Book
 
-A small offline web app for keeping supplier prices. Enter a price from any quotation and it works out the price per kg, litre, piece or metre. Then you can search an item and see which vendor is cheapest.
+A small offline web app for keeping supplier prices. Enter a price from any quotation and it works out the price per kg, litre, piece, or any unit you type in. Then you can search an item and see which vendor is cheapest.
 
 - Works offline once it has been opened.
 - Data stays on your device in the browser's local storage. There is no server, no account and no tracking.
 - Settings let you set the currency code and the tax rate, and choose whether prices are shown with or without tax.
+- Appearance settings let you change the display name, the colour and the logo, so you can brand the app for yourself or a business.
 - Backups can be exported and imported as JSON, and the list can be exported as CSV for spreadsheets.
 
 ## Files
@@ -30,6 +31,10 @@ A small offline web app for keeping supplier prices. Enter a price from any quot
 3. Open Price Book from its home screen icon from then on. It runs full screen and works offline.
 
 > **Note:** the home screen app and Safari keep separate storage. Always open the app from the home screen icon, or your prices will appear to be missing.
+
+## Custom name, colour and logo
+
+Go to **Settings → Appearance**. Changes show in the app straight away. The home screen icon and name are fixed when you tap *Add to Home Screen*. To update them, export a backup, remove the app from the home screen, add it again from Safari, then import the backup if your prices are missing. Branding is included in backups.
 
 ## Backups
 

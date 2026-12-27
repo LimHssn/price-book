@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Price Book</title>
-<meta name="description" content="Keep supplier prices by item and vendor, and see who is cheapest per kg, litre or piece. Works offline; data stays on your device.">
+<meta name="description" content="Keep supplier prices by item and vendor, and see who is cheapest per kg, litre, piece or any unit. Works offline; data stays on your device.">
 <meta name="theme-color" content="#1d2bd8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,14 +14,15 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d5f6b,#a3a5b8);--line:light-dark(#e3e4ea,#262838);--card:light-dark(#f5f6f9,#151726);--acc:light-dark(#1d2bd8,#8c95ff);--head:#1d2bd8;--accbg:light-dark(#e8eaff,#1c2160);--on:#fff;--bad:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--brand:#1d2bd8;--on:#fff;--head:var(--brand);--bg:#fff;--ink:#14110f;--mute:#5d5f6b;--line:#e3e4ea;--card:#f5f6f9;--acc:var(--brand);--onacc:var(--on);--accbg:color-mix(in srgb,var(--brand) 11%,#fff);--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0e18;--ink:#ecebf3;--mute:#a3a5b8;--line:#262838;--card:#151726;--acc:color-mix(in srgb,var(--brand) 55%,#fff);--onacc:#0d0e18;--accbg:color-mix(in srgb,var(--brand) 32%,#0d0e18);--bad:#ff8a80}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"New York","Iowan Old Style",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;width:100%;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
 input[type=checkbox]{width:24px;min-height:24px;padding:0;-webkit-appearance:checkbox;appearance:auto;flex:none}
@@ -31,7 +32,9 @@ input[type=checkbox]{width:24px;min-height:24px;padding:0;-webkit-appearance:che
 
 header{background:var(--head);color:var(--on);padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));position:sticky;top:0;z-index:5}
 header .in{max-width:720px;margin:0 auto}
-header h1{font-size:32px}
+header .brand{display:flex;align-items:center;gap:12px}
+header .brand img{height:44px;max-width:120px;object-fit:contain;border-radius:8px;flex:none}
+header h1{font-size:30px;overflow-wrap:anywhere}
 header p{margin:2px 0 12px;opacity:.85;font-size:14px}
 #q{border:0;background:#fff;color:#14110f}
 nav{display:flex;gap:4px;margin-top:12px}
@@ -51,7 +54,7 @@ section[hidden]{display:none}
 .vrow .pr{text-align:end;font-weight:600;white-space:nowrap}
 .vrow.win{background:var(--accbg);margin:0 -16px;padding:8px 16px}
 .vrow.win .pr{color:var(--acc)}
-.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--acc);color:var(--bg);border-radius:6px;padding:1px 6px;margin-inline-start:6px;vertical-align:1px}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--acc);color:var(--onacc);border-radius:6px;padding:1px 6px;margin-inline-start:6px;vertical-align:1px}
 .hist{background:var(--card);padding:8px 16px 12px}
 .hist h3{font-size:14px;margin:8px 0 4px;color:var(--mute);font-weight:600}
 .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -73,11 +76,17 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 .acts button{flex:1 1 140px}
 .editing{background:var(--accbg);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:6px}
 .filein{display:none}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+.sw button{width:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sw input[type=color]{width:52px;min-height:40px;padding:2px;border-radius:10px;-webkit-appearance:auto;appearance:auto}
+.logo-prev{display:flex;align-items:center;gap:12px;margin-top:10px}
+.logo-prev img{height:64px;max-width:160px;object-fit:contain;background:var(--card);border-radius:10px;padding:6px}
 </style>
 </head>
 <body>
 <header><div class="in">
-<h1>Price Book</h1>
+<div class="brand"><img id="hLogo" alt="" hidden><h1 id="hName">Price Book</h1></div>
 <p id="sum">Loading…</p>
 <input id="q" type="search" placeholder="Search items, brands or vendors" aria-label="Search" autocomplete="off" enterkeyhint="search">
 <nav role="tablist">
@@ -106,7 +115,7 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 <label class="f">Brand / description<input id="fDesc" placeholder="e.g. Brand X 6×2 kg case" autocomplete="off"></label>
 <div class="g2">
 <label class="f">Pack size<input id="fPack" type="number" step="any" min="0" inputmode="decimal" required></label>
-<label class="f">Unit<select id="fUnit"><option>kg</option><option>litre</option><option>piece</option><option>metre</option></select></label>
+<label class="f">Unit<input id="fUnit" list="units" value="kg" required autocomplete="off" autocapitalize="none" placeholder="kg, litre, box…"></label>
 </div>
 <div class="g2">
 <label class="f" id="fPriceL">Price per pack<input id="fPrice" type="number" step="any" min="0" inputmode="decimal" required></label>
@@ -120,6 +129,22 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 </section>
 
 <section id="v-settings" hidden>
+<div class="box">
+<h2>Appearance</h2>
+<label class="f">Display name<input id="sName" maxlength="40" autocomplete="off" placeholder="Price Book"></label>
+<label class="f" style="margin-bottom:0">Colour</label>
+<div class="sw" id="sSw"></div>
+<label class="f" style="margin-bottom:0">Logo</label>
+<div class="logo-prev"><img id="sLogoImg" alt="Your logo" hidden><span id="sLogoNone" class="mute">No logo</span></div>
+<div class="acts">
+<button id="sLogoUp" type="button">Upload logo</button>
+<button id="sLogoDel" type="button">Remove logo</button>
+<input id="sLogoFile" class="filein" type="file" accept="image/*">
+</div>
+<div class="acts"><button id="sReset" type="button">Reset appearance</button></div>
+<p class="mute">The home screen icon and name are set when you tap Add to Home Screen. To use your new logo and name there, change them here first, then remove the app from the home screen and add it again. Export a backup before you remove it, in case iOS clears the data.</p>
+</div>
+
 <div class="box">
 <h2>Money</h2>
 <div class="g2">
@@ -150,12 +175,13 @@ label.f input,label.f select{margin-top:4px;color:var(--ink)}
 <p class="mute" style="text-align:center">Price Book · works offline · no account, no tracking</p>
 </section>
 </main>
-<datalist id="items"></datalist><datalist id="vendors"></datalist>
+<datalist id="units"></datalist><datalist id="items"></datalist><datalist id="vendors"></datalist>
 
 <script>
 {
 const KEY='pricebook.v1';
-const UNITS=['kg','litre','piece','metre'];
+const BASE_UNITS=['kg','g','litre','ml','piece','pack','box','dozen','tray','metre'];
+const DEF_COLOR='#1d2bd8',DEF_NAME='Price Book';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -163,10 +189,10 @@ const fmtD=s=>{const [y,m,d]=String(s).split('-');return d?`${d}/${m}/${y}`:Stri
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* ---------- storage ---------- */
-let state={settings:{currency:'MVR',tax:8,showInc:false},prices:[]};
+let state={settings:{currency:'MVR',tax:8,showInc:false,name:DEF_NAME,color:DEF_COLOR,logo:'',icon:''},prices:[]};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.prices))state={settings:{...state.settings,...(s.settings||{})},prices:s.prices.map(clean).filter(Boolean)}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){alertTop('Could not save on this device: '+e.message);return false}}
-function clean(e){if(!e||typeof e!=='object')return null;const r={id:String(e.id||uid()),d:String(e.d||''),v:String(e.v||'').trim(),i:String(e.i||'').trim(),desc:String(e.desc||''),p:+e.p,u:UNITS.includes(e.u)?e.u:'piece',pr:+e.pr,n:String(e.n||''),t:+e.t||Date.now()};return r.v&&r.i&&/^\d{4}-\d{2}-\d{2}$/.test(r.d)?r:null}
+function clean(e){if(!e||typeof e!=='object')return null;const r={id:String(e.id||uid()),d:String(e.d||''),v:String(e.v||'').trim(),i:String(e.i||'').trim(),desc:String(e.desc||''),p:+e.p,u:String(e.u||'').trim().slice(0,20)||'piece',pr:+e.pr,n:String(e.n||''),t:+e.t||Date.now()};return r.v&&r.i&&/^\d{4}-\d{2}-\d{2}$/.test(r.d)?r:null}
 load();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
@@ -186,7 +212,7 @@ $('q').addEventListener('input',render);
 let open=new Set();
 function groups(){
  const g=new Map();
- for(const e of state.prices){const k=e.i.toLowerCase();if(!g.has(k))g.set(k,{name:e.i,unit:e.u,list:[]});g.get(k).list.push(e)}
+ for(const e of state.prices){const k=e.i.toLowerCase()+'|'+e.u.toLowerCase();if(!g.has(k))g.set(k,{key:k,name:e.i,unit:e.u,list:[]});g.get(k).list.push(e)}
  for(const it of g.values()){
   const byV=new Map();
   for(const e of it.list){if(!isFinite(per(e)))continue;const k=e.v.toLowerCase(),c=byV.get(k);if(!c||e.d>c.d||(e.d===c.d&&per(e)<per(c)))byV.set(k,e)}
@@ -194,7 +220,10 @@ function groups(){
   it.list.sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
   it.low=it.list.reduce((m,e)=>isFinite(per(e))&&(!m||per(e)<per(m))?e:m,null);
  }
- return [...g.values()].sort((a,b)=>a.name.localeCompare(b.name));
+ const arr=[...g.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.unit.localeCompare(b.unit));
+ const cnt={};for(const it of arr)cnt[it.name.toLowerCase()]=(cnt[it.name.toLowerCase()]||0)+1;
+ for(const it of arr)it.label=cnt[it.name.toLowerCase()]>1?`${it.name} (per ${it.unit})`:it.name;
+ return arr;
 }
 function alertTop(t){$('sum').textContent=t}
 function render(){
@@ -202,17 +231,18 @@ function render(){
  const vs=[...new Map(state.prices.map(e=>[e.v.toLowerCase(),e.v])).values()].sort();
  const tl=taxLabel();
  $('sum').textContent=`${all.length} item${all.length===1?'':'s'} · ${vs.length} vendor${vs.length===1?'':'s'} · ${state.prices.length} price${state.prices.length===1?'':'s'}${tl?' · '+tl:''}`;
- $('items').innerHTML=all.map(it=>`<option value="${esc(it.name)}">`).join('');
+ $('items').innerHTML=[...new Set(all.map(it=>it.name))].map(n=>`<option value="${esc(n)}">`).join('');
+ $('units').innerHTML=[...new Map([...BASE_UNITS,...state.prices.map(e=>e.u)].map(u=>[u.toLowerCase(),u])).values()].map(u=>`<option value="${esc(u)}">`).join('');
  $('vendors').innerHTML=vs.map(v=>`<option value="${esc(v)}">`).join('');
  const q=$('q').value.trim().toLowerCase();
  const shown=q?all.filter(it=>(it.name+' '+it.list.map(e=>e.desc+' '+e.v).join(' ')).toLowerCase().includes(q)):all;
  if(!shown.length){$('list').innerHTML=state.prices.length?`<p class="empty">No item matches “${esc($('q').value)}”.</p>`:`<div class="empty"><p>No prices yet.</p><p>Tap <b>Add</b> to enter your first price, or import a backup in <b>Settings</b>.</p></div>`;return}
  $('list').innerHTML=shown.map(it=>{
-  const b=it.latest[0],u=esc(it.unit),isOpen=open.has(it.name.toLowerCase()),many=it.latest.length>1;
+  const b=it.latest[0],u=esc(it.unit),isOpen=open.has(it.key),many=it.latest.length>1;
   const vr=it.latest.map((e,i)=>`<div class="vrow${i===0&&many?' win':''}"><div><b>${esc(e.v)}</b>${i===0&&many?'<span class="tag">Cheapest</span>':''}<div class="mute">${esc(e.desc||'—')} · ${fmtD(e.d)}</div></div><div class="pr">${money(per(e))} / ${u}<div class="mute">${money(e.pr)} per pack</div></div></div>`).join('');
   const low=it.low&&b&&per(it.low)<per(b)-0.005?`<p class="mute" style="margin:6px 0 0">Lowest ever: ${money(per(it.low))} / ${u} from ${esc(it.low.v)} on ${fmtD(it.low.d)}</p>`:'';
   const hist=isOpen?`<div class="hist"><h3>All ${it.list.length} price${it.list.length===1?'':'s'}</h3>${it.list.map(e=>`<div class="hrow"><div><b>${esc(e.v)}</b> · ${fmtD(e.d)}<div class="mute">${esc(e.desc)}${e.n?' · '+esc(e.n):''}</div></div><div style="text-align:end">${isFinite(per(e))?money(per(e))+' / '+u:'–'}<div class="mute">${money(e.pr)} for ${esc(e.p)} ${u}</div></div><div class="btns"><button data-edit="${esc(e.id)}" type="button">Edit</button><button data-del="${esc(e.id)}" class="del" type="button">Delete</button></div></div>`).join('')}</div>`:'';
-  return `<div class="item"><button class="hd" type="button" data-open="${esc(it.name.toLowerCase())}" aria-expanded="${isOpen}"><h2><span>${esc(it.name)}</span>${b?`<span class="best">${money(per(b))} / ${u}</span>`:''}</h2>${vr}${low}<p class="mute" style="margin:6px 0 0">${isOpen?'Hide history':'Tap for history, edit or delete'}</p></button>${hist}</div>`;
+  return `<div class="item"><button class="hd" type="button" data-open="${esc(it.key)}" aria-expanded="${isOpen}"><h2><span>${esc(it.label)}</span>${b?`<span class="best">${money(per(b))} / ${u}</span>`:''}</h2>${vr}${low}<p class="mute" style="margin:6px 0 0">${isOpen?'Hide history':'Tap for history, edit or delete'}</p></button>${hist}</div>`;
  }).join('');
 }
 $('list').addEventListener('click',ev=>{
@@ -227,10 +257,11 @@ $('list').addEventListener('click',ev=>{
 let editId=null;
 const FIELDS=['fDate','fVendor','fItem','fDesc','fPack','fUnit','fPrice','fNote'];
 function formHelp(){const c=state.settings.currency;$('fPriceL').firstChild.textContent=`Price per pack${c?' ('+c+')':''}`;
- $('fHelp').textContent=`Enter the price without tax. Pack size is in the item's unit: a 6×2 kg case is 12, a 750 ml bottle is 0.75.`}
-function calc(){const p=+$('fPack').value,pr=+$('fPrice').value;$('fCalc').textContent=p>0&&pr>0?`= ${money(pr/p)} per ${$('fUnit').value}${state.settings.showInc&&state.settings.tax>0?' incl. tax':''}`:''}
+ $('fHelp').textContent=`Enter the price without tax. Pack size is in the item's unit: a 6×2 kg case is 12, a 750 ml bottle is 0.75 litre. Type any unit you need, such as box, dozen or tray.`}
+function calc(){const p=+$('fPack').value,pr=+$('fPrice').value;$('fCalc').textContent=p>0&&pr>0?`= ${money(pr/p)} per ${$('fUnit').value.trim()||'unit'}${state.settings.showInc&&state.settings.tax>0?' incl. tax':''}`:''}
 for(const id of['fPack','fPrice','fUnit'])$(id).addEventListener('input',calc);
-$('fItem').addEventListener('change',()=>{const v=$('fItem').value.trim().toLowerCase();const it=groups().find(g=>g.name.toLowerCase()===v);if(it){$('fItem').value=it.name;$('fUnit').value=it.unit}calc()});
+$('fItem').addEventListener('change',()=>{const v=$('fItem').value.trim().toLowerCase();const m=state.prices.filter(e=>e.i.toLowerCase()===v).sort((a,b)=>b.t-a.t)[0];if(m){$('fItem').value=m.i;$('fUnit').value=m.u}calc()});
+$('fUnit').addEventListener('change',()=>{const v=$('fUnit').value.trim().toLowerCase();const m=[...BASE_UNITS,...state.prices.map(e=>e.u)].find(u=>u.toLowerCase()===v);if(m)$('fUnit').value=m;calc()});
 $('fVendor').addEventListener('change',()=>{const v=$('fVendor').value.trim().toLowerCase();const m=state.prices.find(e=>e.v.toLowerCase()===v);if(m)$('fVendor').value=m.v});
 function status(t,err){$('fStatus').className='status'+(err?' err':'');$('fStatus').textContent=t}
 function startEdit(id){const e=state.prices.find(x=>x.id===id);if(!e)return;editId=id;
@@ -239,8 +270,8 @@ function startEdit(id){const e=state.prices.find(x=>x.id===id);if(!e)return;edit
 function endEdit(){editId=null;$('fTitle').textContent='Add a price';$('fSave').textContent='Save price';$('fCancel').hidden=true;$('editNote').innerHTML=''}
 $('fCancel').onclick=()=>{endEdit();for(const id of['fItem','fDesc','fPack','fPrice','fNote'])$(id).value='';$('fDate').value=today();status('');calc()};
 $('form').addEventListener('submit',ev=>{ev.preventDefault();
- const e={id:editId||uid(),d:$('fDate').value,v:$('fVendor').value.trim(),i:$('fItem').value.trim(),desc:$('fDesc').value.trim(),p:+$('fPack').value,u:$('fUnit').value,pr:+$('fPrice').value,n:$('fNote').value.trim(),t:Date.now()};
- const miss=[!e.d&&'date',!e.v&&'vendor',!e.i&&'item',!(e.p>0)&&'pack size',!(e.pr>0)&&'price'].filter(Boolean);
+ const e={id:editId||uid(),d:$('fDate').value,v:$('fVendor').value.trim(),i:$('fItem').value.trim(),desc:$('fDesc').value.trim(),p:+$('fPack').value,u:$('fUnit').value.trim(),pr:+$('fPrice').value,n:$('fNote').value.trim(),t:Date.now()};
+ const miss=[!e.d&&'date',!e.v&&'vendor',!e.i&&'item',!e.u&&'unit',!(e.p>0)&&'pack size',!(e.pr>0)&&'price'].filter(Boolean);
  if(miss.length){status('Please fill in: '+miss.join(', ')+'.',true);return}
  const wasEdit=!!editId;
  if(wasEdit){const i=state.prices.findIndex(x=>x.id===editId);if(i>=0)state.prices[i]={...e,t:state.prices[i].t}}else state.prices.push(e);
@@ -257,8 +288,46 @@ for(const id of FIELDS)$(id).addEventListener('input',draft);
 try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.v){for(const [id,v] of d.v)if($(id))$(id).value=v;if(d.editId&&state.prices.some(e=>e.id===d.editId))startEdit(d.editId),setTab('prices')}}catch(e){}
 if(!$('fDate').value)$('fDate').value=today();
 
+/* ---------- appearance ---------- */
+const PRESETS=['#1d2bd8','#0b6e4f','#c2410c','#b91c1c','#7c3aed','#0e7490','#be185d','#1f2937'];
+const hexOk=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+function onColor(hex){const n=parseInt(hex.slice(1),16),lin=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};const L=.2126*lin(n>>16)+.7152*lin(n>>8&255)+.0722*lin(n&255);return L>.4?'#14110f':'#ffffff'}
+function setMeta(sel,attr,val){const el=document.querySelector(sel);if(el)el.setAttribute(attr,val)}
+function applyBrand(){const st=state.settings,c=hexOk(st.color)?st.color:DEF_COLOR,name=(st.name||'').trim()||DEF_NAME;
+ const r=document.documentElement.style;r.setProperty('--brand',c);r.setProperty('--on',onColor(c));
+ document.title=name;$('hName').textContent=name;
+ setMeta('meta[name="theme-color"]','content',c);setMeta('meta[name="apple-mobile-web-app-title"]','content',name);
+ setMeta('meta[name="apple-mobile-web-app-status-bar-style"]','content',onColor(c)==='#ffffff'?'black-translucent':'default');
+ const lg=$('hLogo');if(st.logo){lg.src=st.logo;lg.hidden=false}else{lg.removeAttribute('src');lg.hidden=true}
+ setMeta('link[rel="apple-touch-icon"]','href',st.icon||'icons/apple-touch-icon.png');
+ setMeta('link[rel="icon"]','href',st.icon||'icons/icon-192.png');
+ const si=$('sLogoImg');if(st.logo){si.src=st.logo;si.hidden=false;$('sLogoNone').hidden=true}else{si.hidden=true;$('sLogoNone').hidden=false}
+ for(const b of $('sSw').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===c.toLowerCase());
+ const cp=$('sColor');if(cp)cp.value=c;
+}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function makeIcon(){const st=state.settings;if(!st.logo){st.icon='';return}
+ const img=await loadImg(st.logo),S=180,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+ x.fillStyle=hexOk(st.color)?st.color:DEF_COLOR;x.fillRect(0,0,S,S);
+ const pad=S*.14,sc=Math.min((S-2*pad)/img.width,(S-2*pad)/img.height),w=img.width*sc,h=img.height*sc;
+ x.drawImage(img,(S-w)/2,(S-h)/2,w,h);st.icon=c.toDataURL('image/png')}
+$('sSw').innerHTML=PRESETS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')+'<input type="color" id="sColor" aria-label="Custom colour">';
+let iconT;
+function setColor(c){if(!hexOk(c))return;state.settings.color=c;applyBrand();save();clearTimeout(iconT);iconT=setTimeout(async()=>{await makeIcon().catch(()=>{});save();applyBrand()},300)}
+$('sSw').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(b)setColor(b.dataset.c)});
+$('sColor').addEventListener('input',ev=>setColor(ev.target.value));
+$('sName').addEventListener('input',()=>{state.settings.name=$('sName').value.slice(0,40);applyBrand();save()});
+$('sLogoUp').onclick=()=>$('sLogoFile').click();
+$('sLogoFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{const url=URL.createObjectURL(f);const img=await loadImg(url);URL.revokeObjectURL(url);
+  const M=320,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);state.settings.logo=c.toDataURL('image/png');await makeIcon();
+  if(save())applyBrand()}catch(e){bstatus('That image could not be used. Try a PNG or JPEG.',true)}});
+$('sLogoDel').onclick=()=>{state.settings.logo='';state.settings.icon='';save();applyBrand()};
+$('sReset').onclick=()=>{Object.assign(state.settings,{name:DEF_NAME,color:DEF_COLOR,logo:'',icon:''});save();showSettings();applyBrand()};
+
 /* ---------- settings ---------- */
-function showSettings(){$('sCur').value=state.settings.currency;$('sTax').value=state.settings.tax;$('sInc').checked=!!state.settings.showInc}
+function showSettings(){$('sName').value=state.settings.name||'';$('sCur').value=state.settings.currency;$('sTax').value=state.settings.tax;$('sInc').checked=!!state.settings.showInc}
 $('sCur').addEventListener('input',()=>{state.settings.currency=$('sCur').value.trim().toUpperCase();save();formHelp();render();calc()});
 $('sTax').addEventListener('input',()=>{state.settings.tax=Math.max(0,+$('sTax').value||0);save();render();calc()});
 $('sInc').addEventListener('change',()=>{state.settings.showInc=$('sInc').checked;save();render();calc()});
@@ -285,13 +354,13 @@ $('bFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.ta
   for(const e of list){if(have.has(e.id)){if(JSON.stringify(have.get(e.id))!==JSON.stringify(e))updated++;}else added++;have.set(e.id,e)}
   state.prices=[...have.values()];
   if(wasEmpty&&data.settings&&typeof data.settings==='object')state.settings={...state.settings,...data.settings};
-  save();showSettings();formHelp();render();bstatus(`Imported: ${added} new, ${updated} updated. Existing prices were kept.`)}
+  save();showSettings();applyBrand();formHelp();render();bstatus(`Imported: ${added} new, ${updated} updated. Existing prices were kept.`)}
  catch(e){bstatus('That file could not be read as a Price Book backup.',true)}});
 $('bErase').onclick=ev=>{const b=ev.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to erase everything';setTimeout(()=>{b.dataset.sure='';b.textContent='Erase all prices'},4000);return}
  state.prices=[];save();render();b.dataset.sure='';b.textContent='Erase all prices';bstatus('All prices erased.')};
 
 /* ---------- start ---------- */
-showSettings();formHelp();render();calc();
+showSettings();applyBrand();formHelp();render();calc();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
